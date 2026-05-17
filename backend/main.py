@@ -22,5 +22,5 @@ app.include_router(router)
 async def health():
     return {
         "status": "running",
-        "service": "resume-intelligence-platform"
+        # "service": "resume-intelligence-platform"
     }

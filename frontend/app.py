@@ -1,7 +1,7 @@
 import streamlit as st
 import requests
 
-from frontend.utils.export_utils import (
+from utils.export_utils import (
     generate_pdf,
     generate_txt,
 )
