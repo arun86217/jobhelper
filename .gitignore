@@ -1,5 +1,6 @@
 .usegpt
 venv
-
+__pycache__
 .usegpt/
 venv/
+__pycache__/
