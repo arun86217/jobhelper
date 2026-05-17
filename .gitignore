@@ -1,0 +1,5 @@
+.usegpt
+venv
+
+.usegpt/
+venv/
