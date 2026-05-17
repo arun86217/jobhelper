@@ -1,32 +1,6 @@
-import re
-from collections import Counter
+# filename: backend/services/resume_match_service.py
 
-COMMON_STOPWORDS = {
-    "the",
-    "and",
-    "for",
-    "with",
-    "that",
-    "this",
-    "from",
-    "your",
-    "have",
-    "will",
-    "into",
-    "about",
-    "their",
-    "they",
-    "them",
-    "using",
-    "used",
-    "able",
-    "such",
-    "than",
-    "then",
-    "also",
-    "must",
-    "should",
-}
+import re
 
 
 def extract_keywords(text):
@@ -72,6 +46,7 @@ def extract_keywords(text):
     ]
 
     return list(set(filtered))
+
 
 def calculate_match_score(
     resume,

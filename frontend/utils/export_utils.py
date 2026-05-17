@@ -1,41 +1,133 @@
-from io import BytesIO
+# filename: frontend/utils/export_utils.py
 
-from reportlab.lib.styles import getSampleStyleSheet
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
+import io
+import re
+
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+)
+
+from reportlab.lib.styles import (
+    getSampleStyleSheet,
+)
+
+from reportlab.lib.pagesizes import letter
 
 
-def generate_pdf(text_content):
+def clean_markdown(text):
 
-    buffer = BytesIO()
+    if not text:
+        return ""
 
-    document = SimpleDocTemplate(buffer)
+    cleaned = text
+
+    # remove markdown headers
+    cleaned = re.sub(
+        r"^\s*#{1,6}\s*",
+        "",
+        cleaned,
+        flags=re.MULTILINE,
+    )
+
+    # remove markdown bullets
+    cleaned = re.sub(
+        r"^\s*[-*+]\s+",
+        "• ",
+        cleaned,
+        flags=re.MULTILINE,
+    )
+
+    # remove numbered markdown weird spacing
+    cleaned = re.sub(
+        r"^\s*\d+\.\s+",
+        "",
+        cleaned,
+        flags=re.MULTILINE,
+    )
+
+    # remove triple backticks
+    cleaned = re.sub(
+        r"```.*?```",
+        "",
+        cleaned,
+        flags=re.DOTALL,
+    )
+
+    # remove inline backticks
+    cleaned = cleaned.replace(
+        "`",
+        "",
+    )
+
+    # normalize spacing
+    cleaned = re.sub(
+        r"\n{3,}",
+        "\n\n",
+        cleaned,
+    )
+
+    return cleaned.strip()
+
+
+def generate_txt(text):
+
+    cleaned = clean_markdown(text)
+
+    return cleaned.encode("utf-8")
+
+
+def generate_pdf(text):
+
+    cleaned = clean_markdown(text)
+
+    buffer = io.BytesIO()
+
+    document = SimpleDocTemplate(
+        buffer,
+        pagesize=letter,
+        rightMargin=40,
+        leftMargin=40,
+        topMargin=40,
+        bottomMargin=40,
+    )
 
     styles = getSampleStyleSheet()
 
+    normal_style = styles["BodyText"]
+
     story = []
 
-    for line in text_content.split("\n"):
+    paragraphs = cleaned.split("\n")
 
-        if line.strip():
+    for line in paragraphs:
 
-            paragraph = Paragraph(
-                line.replace(" ", "&nbsp;"),
-                styles["BodyText"],
+        stripped = line.strip()
+
+        if not stripped:
+
+            story.append(
+                Spacer(1, 10)
             )
 
-            story.append(paragraph)
+            continue
 
-            story.append(Spacer(1, 8))
+        paragraph = Paragraph(
+            stripped,
+            normal_style,
+        )
+
+        story.append(paragraph)
+
+        story.append(
+            Spacer(1, 8)
+        )
 
     document.build(story)
 
-    pdf_bytes = buffer.getvalue()
+    pdf = buffer.getvalue()
 
     buffer.close()
 
-    return pdf_bytes
-
-
-def generate_txt(text_content):
-
-    return text_content.encode("utf-8")
+    return pdf

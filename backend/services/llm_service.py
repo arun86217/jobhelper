@@ -1,13 +1,11 @@
+# filename: backend/services/llm_service.py
+
 from openai import AsyncOpenAI
 
 from prompts.system_prompts import (
     RESUME_ANALYZER_SYSTEM_PROMPT,
     RESUME_REWRITE_SYSTEM_PROMPT,
     INTERVIEW_PREP_SYSTEM_PROMPT,
-)
-
-from services.resume_match_service import (
-    calculate_match_score,
 )
 
 from utils.logger import app_logger
@@ -63,36 +61,19 @@ async def create_stream(
 async def stream_resume_analysis(request):
 
     app_logger.info(
-        "Resume analysis started"
+        "LLM-powered resume analysis started"
     )
 
-    ats_result = calculate_match_score(
-        request.resume,
-        request.job_description,
-    )
+    analysis_header = """
+# ATS & Hiring Analysis
 
-    pre_analysis = f"""
-# ATS Match Score
-
-## Match Percentage
-{ats_result["score"]}%
-
-## Recommendation
-{ats_result["recommendation"]}
-
-## Matched Keywords
-{", ".join(ats_result["matched_keywords"][:50])}
-
-## Missing Keywords
-{", ".join(ats_result["missing_keywords"][:50])}
+Generating intelligent recruiter-style evaluation...
 
 ---
 
-# AI Analysis
-
 """
 
-    yield pre_analysis
+    yield analysis_header
 
     client = get_client(
         request.llm_config
@@ -107,19 +88,35 @@ async def stream_resume_analysis(request):
             messages=[
                 {
                     "role": "system",
-                    "content": RESUME_ANALYZER_SYSTEM_PROMPT,
+                    "content": (
+                        RESUME_ANALYZER_SYSTEM_PROMPT
+                    ),
                 },
                 {
                     "role": "user",
                     "content": f"""
-                    ATS Results:
-                    {ats_result}
+                    Analyze this candidate deeply.
 
                     Resume:
                     {request.resume}
 
                     Job Description:
                     {request.job_description}
+
+                    Evaluate realistically like:
+                    - recruiter
+                    - hiring manager
+                    - technical interviewer
+                    - ATS evaluator
+
+                    Give:
+                    - match score
+                    - hiring recommendation
+                    - technical evaluation
+                    - recruiter evaluation
+                    - missing skills
+                    - interview probability
+                    - practical recommendations
                     """,
                 },
             ],
@@ -127,7 +124,9 @@ async def stream_resume_analysis(request):
 
         async for chunk in stream:
 
-            content = safe_content(chunk)
+            content = safe_content(
+                chunk
+            )
 
             if content:
                 yield content
@@ -140,7 +139,7 @@ async def stream_resume_analysis(request):
 
 ## Error
 
-Failed to generate ATS analysis.
+Failed to generate analysis.
 
 Reason:
 {str(error)}
@@ -157,13 +156,7 @@ async def stream_resume_rewrite(request):
     rewrite_header = """
 # ATS Optimized Resume
 
-## Rewrite Goals
-- Professional resume formatting
-- ATS optimization
-- JD keyword alignment
-- Improved readability
-- Strong action-oriented phrasing
-- Quantified achievements where possible
+Generating recruiter-quality optimized resume...
 
 ---
 
@@ -184,34 +177,27 @@ async def stream_resume_rewrite(request):
             messages=[
                 {
                     "role": "system",
-                    "content": RESUME_REWRITE_SYSTEM_PROMPT,
+                    "content": (
+                        RESUME_REWRITE_SYSTEM_PROMPT
+                    ),
                 },
                 {
                     "role": "user",
                     "content": f"""
                     Rewrite this resume professionally.
 
-                    Requirements:
-                    - Optimize for ATS systems
-                    - Tailor strongly to the job description
-                    - Preserve factual accuracy
-                    - Improve keyword alignment naturally
-                    - Improve formatting and readability
-                    - Quantify achievements where possible
-
-                    Required Output Sections:
-                    1. Professional Summary
-                    2. Skills
-                    3. Experience
-                    4. Projects
-                    5. Education
-                    6. Certifications (if relevant)
-
                     Resume:
                     {request.resume}
 
                     Job Description:
                     {request.job_description}
+
+                    Optimize for:
+                    - ATS systems
+                    - recruiter readability
+                    - technical depth
+                    - keyword alignment
+                    - production engineering roles
                     """,
                 },
             ],
@@ -219,7 +205,9 @@ async def stream_resume_rewrite(request):
 
         async for chunk in stream:
 
-            content = safe_content(chunk)
+            content = safe_content(
+                chunk
+            )
 
             if content:
                 yield content
@@ -249,23 +237,10 @@ async def stream_interview_questions(request):
     interview_header = f"""
 # Interview Preparation Guide
 
-## Selected Difficulty
+## Difficulty Level
 {request.difficulty}
 
-## Included Sections
-
-- HR Questions
-- Technical Questions
-- Behavioral Questions
-- Resume-Based Questions
-- Project Deep Dive Questions
-- Follow-Up Questions
-- Professional Answers
-- Technical Explanations
-- STAR Format Behavioral Answers
-- Recruiter Expectations
-- Common Mistakes
-- Interview Tips
+Generating realistic interview preparation...
 
 ---
 
@@ -286,12 +261,14 @@ async def stream_interview_questions(request):
             messages=[
                 {
                     "role": "system",
-                    "content": INTERVIEW_PREP_SYSTEM_PROMPT,
+                    "content": (
+                        INTERVIEW_PREP_SYSTEM_PROMPT
+                    ),
                 },
                 {
                     "role": "user",
                     "content": f"""
-                    Generate a complete interview preparation guide.
+                    Prepare the candidate for interviews.
 
                     Candidate Resume:
                     {request.resume}
@@ -299,35 +276,20 @@ async def stream_interview_questions(request):
                     Job Description:
                     {request.job_description}
 
-                    Difficulty Level:
+                    Difficulty:
                     {request.difficulty}
 
-                    IMPORTANT:
-
-                    Every question MUST include:
-                    - Question
-                    - Why this is asked
-                    - Strong professional answer
-                    - Technical explanation
-                    - Best practices
-                    - Mistakes to avoid
-
-                    Answers must:
-                    - sound technically strong
-                    - sound production ready
-                    - align with candidate experience
-                    - align with job description
-                    - sound realistic in interviews
-
-                    Behavioral answers:
-                    - MUST use STAR format
-
-                    Technical answers:
-                    - MUST explain architecture
-                    - MUST discuss optimization
-                    - MUST discuss scalability
-                    - MUST discuss debugging
-                    - MUST discuss tradeoffs
+                    Generate:
+                    - realistic questions
+                    - professional answers
+                    - technical explanations
+                    - system design discussions
+                    - STAR behavioral answers
+                    - production engineering answers
+                    - recruiter expectations
+                    - optimization discussions
+                    - debugging discussions
+                    - scalability discussions
                     """,
                 },
             ],
@@ -335,7 +297,9 @@ async def stream_interview_questions(request):
 
         async for chunk in stream:
 
-            content = safe_content(chunk)
+            content = safe_content(
+                chunk
+            )
 
             if content:
                 yield content
