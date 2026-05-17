@@ -6,10 +6,6 @@ from prompts.system_prompts import (
     INTERVIEW_PREP_SYSTEM_PROMPT,
 )
 
-from services.resume_match_service import (
-    calculate_match_score,
-)
-
 
 def get_client(config):
     return OpenAI(
@@ -18,32 +14,96 @@ def get_client(config):
     )
 
 
-def safe_content(chunk):
-    """
-    Safely extract streamed content.
-    """
-
-    try:
-
-        if (
-            chunk
-            and chunk.choices
-            and chunk.choices[0].delta
-            and chunk.choices[0].delta.content
-        ):
-            return chunk.choices[0].delta.content
-
-    except Exception:
-        return ""
-
-    return ""
-
-
 async def stream_resume_analysis(request):
+    client = get_client(request.llm_config)
 
-    ats_result = calculate_match_score(
-        request.resume,
-        request.job_description,
+    stream = client.chat.completions.create(
+        model=request.llm_config.model,
+        stream=True,
+        messages=[
+            {
+                "role": "system",
+                "content": RESUME_ANALYZER_SYSTEM_PROMPT,
+            },
+            {
+                "role": "user",
+                "content": f"""
+                Resume:
+                {request.resume}
+
+                Job Description:
+                {request.job_description}
+                """,
+            },
+        ],
     )
 
-    pre_analysis = f"""
+    for chunk in stream:
+        content = chunk.choices[0].delta.content
+
+        if content:
+            yield content
+
+
+async def stream_resume_rewrite(request):
+    client = get_client(request.llm_config)
+
+    stream = client.chat.completions.create(
+        model=request.llm_config.model,
+        stream=True,
+        messages=[
+            {
+                "role": "system",
+                "content": RESUME_REWRITE_SYSTEM_PROMPT,
+            },
+            {
+                "role": "user",
+                "content": f"""
+                Rewrite this resume based on the job description.
+
+                Resume:
+                {request.resume}
+
+                Job Description:
+                {request.job_description}
+                """,
+            },
+        ],
+    )
+
+    for chunk in stream:
+        content = chunk.choices[0].delta.content
+
+        if content:
+            yield content
+
+
+async def stream_interview_questions(request):
+    client = get_client(request.llm_config)
+
+    stream = client.chat.completions.create(
+        model=request.llm_config.model,
+        stream=True,
+        messages=[
+            {
+                "role": "system",
+                "content": INTERVIEW_PREP_SYSTEM_PROMPT,
+            },
+            {
+                "role": "user",
+                "content": f"""
+                Resume:
+                {request.resume}
+
+                Job Description:
+                {request.job_description}
+                """,
+            },
+        ],
+    )
+
+    for chunk in stream:
+        content = chunk.choices[0].delta.content
+
+        if content:
+            yield content
