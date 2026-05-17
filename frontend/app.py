@@ -1,17 +1,10 @@
-import streamlit as st
 import requests
-
-from utils.export_utils import (
-    generate_pdf,
-    generate_txt,
-)
+import streamlit as st
+from utils.export_utils import generate_pdf, generate_txt
 
 BACKEND_URL = "http://localhost:8000"
 
-st.set_page_config(
-    page_title="Resume Intelligence Platform",
-    layout="wide"
-)
+st.set_page_config(page_title="Resume Intelligence Platform", layout="wide")
 
 if "analysis_result" not in st.session_state:
     st.session_state.analysis_result = ""
@@ -28,13 +21,7 @@ with st.sidebar:
 
     st.header("Navigation")
 
-    page = st.radio(
-        "Go To",
-        [
-            "Resume Match & Rewrite",
-            "Interview Preparation"
-        ]
-    )
+    page = st.radio("Go To", ["Resume Match & Rewrite", "Interview Preparation"])
 
     st.divider()
 
@@ -49,7 +36,7 @@ with st.sidebar:
             "TogetherAI",
             "Ollama",
             "Custom",
-        ]
+        ],
     )
 
     provider_urls = {
@@ -61,22 +48,11 @@ with st.sidebar:
         "Custom": "",
     }
 
-    base_url = st.text_input(
-        "Base URL",
-        value=provider_urls[
-            provider_preset
-        ]
-    )
+    base_url = st.text_input("Base URL", value=provider_urls[provider_preset])
 
-    api_key = st.text_input(
-        "API Key",
-        type="password"
-    )
+    api_key = st.text_input("API Key", type="password")
 
-    model = st.text_input(
-        "Model",
-        value="gpt-4o-mini"
-    )
+    model = st.text_input("Model", value="gpt-4o-mini")
 
 llm_config = {
     "provider": provider_preset,
@@ -97,19 +73,12 @@ def validate_inputs(
         return False
 
     if not jd.strip():
-        st.error(
-            "Job description is required"
-        )
+        st.error("Job description is required")
         return False
 
-    ollama_selected = (
-        provider_preset == "Ollama"
-    )
+    ollama_selected = provider_preset == "Ollama"
 
-    if (
-        not ollama_selected
-        and not api_key.strip()
-    ):
+    if not ollama_selected and not api_key.strip():
         st.error("API key is required")
         return False
 
@@ -133,31 +102,21 @@ def stream_response(
 
         response.raise_for_status()
 
-        container = st.container(
-            border=True
-        )
+        container = st.container(border=True)
 
-        output_placeholder = (
-            container.empty()
-        )
+        output_placeholder = container.empty()
 
         full_text = ""
 
-        for chunk in response.iter_content(
-            chunk_size=1024
-        ):
+        for chunk in response.iter_content(chunk_size=1024):
 
             if chunk:
 
-                text = chunk.decode(
-                    "utf-8"
-                )
+                text = chunk.decode("utf-8")
 
                 full_text += text
 
-                st.session_state[
-                    session_key
-                ] = full_text
+                st.session_state[session_key] = full_text
 
                 output_placeholder.markdown(
                     f"""
@@ -169,7 +128,7 @@ def stream_response(
                     {full_text}
                     </div>
                     """,
-                    unsafe_allow_html=True
+                    unsafe_allow_html=True,
                 )
 
         return full_text
@@ -191,9 +150,7 @@ def export_buttons(
 
     st.divider()
 
-    st.subheader(
-        "Export Options"
-    )
+    st.subheader("Export Options")
 
     col1, col2, col3 = st.columns(3)
 
@@ -201,12 +158,8 @@ def export_buttons(
 
         st.download_button(
             label="Download TXT",
-            data=generate_txt(
-                text_content
-            ),
-            file_name=(
-                f"{base_filename}.txt"
-            ),
+            data=generate_txt(text_content),
+            file_name=(f"{base_filename}.txt"),
             mime="text/plain",
             use_container_width=True,
         )
@@ -215,12 +168,8 @@ def export_buttons(
 
         st.download_button(
             label="Download PDF",
-            data=generate_pdf(
-                text_content
-            ),
-            file_name=(
-                f"{base_filename}.pdf"
-            ),
+            data=generate_pdf(text_content),
+            file_name=(f"{base_filename}.pdf"),
             mime="application/pdf",
             use_container_width=True,
         )
@@ -232,9 +181,7 @@ def export_buttons(
             language="markdown",
         )
 
-        st.caption(
-            "Copy enabled from code block"
-        )
+        st.caption("Copy enabled from code block")
 
 
 if page == "Resume Match & Rewrite":
@@ -245,33 +192,21 @@ if page == "Resume Match & Rewrite":
 
     with col1:
 
-        resume = st.text_area(
-            "Paste Resume",
-            height=400
-        )
+        resume = st.text_area("Paste Resume", height=400)
 
     with col2:
 
-        jd = st.text_area(
-            "Paste Job Description",
-            height=400
-        )
+        jd = st.text_area("Paste Job Description", height=400)
 
     analyze_col, rewrite_col = st.columns(2)
 
     with analyze_col:
 
-        analyze = st.button(
-            "Calculate Match Score",
-            use_container_width=True
-        )
+        analyze = st.button("Calculate Match Score", use_container_width=True)
 
     with rewrite_col:
 
-        rewrite = st.button(
-            "Rewrite Resume",
-            use_container_width=True
-        )
+        rewrite = st.button("Rewrite Resume", use_container_width=True)
 
     payload = {
         "resume": resume,
@@ -287,14 +222,10 @@ if page == "Resume Match & Rewrite":
             api_key,
         ):
 
-            with st.spinner(
-                "Analyzing Resume..."
-            ):
+            with st.spinner("Analyzing Resume..."):
 
                 result = stream_response(
-                    f"{BACKEND_URL}/resume/match",
-                    payload,
-                    "analysis_result"
+                    f"{BACKEND_URL}/resume/match", payload, "analysis_result"
                 )
 
                 export_buttons(
@@ -310,14 +241,10 @@ if page == "Resume Match & Rewrite":
             api_key,
         ):
 
-            with st.spinner(
-                "Rewriting Resume..."
-            ):
+            with st.spinner("Rewriting Resume..."):
 
                 result = stream_response(
-                    f"{BACKEND_URL}/resume/rewrite",
-                    payload,
-                    "rewrite_result"
+                    f"{BACKEND_URL}/resume/rewrite", payload, "rewrite_result"
                 )
 
                 export_buttons(
@@ -327,9 +254,7 @@ if page == "Resume Match & Rewrite":
 
 elif page == "Interview Preparation":
 
-    st.header(
-        "Interview Preparation"
-    )
+    st.header("Interview Preparation")
 
     difficulty = st.selectbox(
         "Difficulty Level",
@@ -338,30 +263,21 @@ elif page == "Interview Preparation":
             "Mid-Level",
             "Senior",
             "FAANG",
-        ]
+        ],
     )
 
     col1, col2 = st.columns(2)
 
     with col1:
 
-        resume = st.text_area(
-            "Paste Resume",
-            height=400,
-            key="resume_interview"
-        )
+        resume = st.text_area("Paste Resume", height=400, key="resume_interview")
 
     with col2:
 
-        jd = st.text_area(
-            "Paste Job Description",
-            height=400,
-            key="jd_interview"
-        )
+        jd = st.text_area("Paste Job Description", height=400, key="jd_interview")
 
     generate_questions = st.button(
-        "Generate Interview Questions",
-        use_container_width=True
+        "Generate Interview Questions", use_container_width=True
     )
 
     payload = {
@@ -379,14 +295,10 @@ elif page == "Interview Preparation":
             api_key,
         ):
 
-            with st.spinner(
-                "Generating Questions..."
-            ):
+            with st.spinner("Generating Questions..."):
 
                 result = stream_response(
-                    f"{BACKEND_URL}/interview/prep",
-                    payload,
-                    "interview_result"
+                    f"{BACKEND_URL}/interview/prep", payload, "interview_result"
                 )
 
                 export_buttons(

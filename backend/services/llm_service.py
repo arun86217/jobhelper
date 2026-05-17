@@ -1,9 +1,8 @@
 from openai import OpenAI
-
 from prompts.system_prompts import (
+    INTERVIEW_PREP_SYSTEM_PROMPT,
     RESUME_ANALYZER_SYSTEM_PROMPT,
     RESUME_REWRITE_SYSTEM_PROMPT,
-    INTERVIEW_PREP_SYSTEM_PROMPT,
 )
 
 

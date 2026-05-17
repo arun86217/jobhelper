@@ -1,7 +1,6 @@
 import re
 from collections import Counter
 
-
 COMMON_STOPWORDS = {
     "the",
     "and",
@@ -39,11 +38,7 @@ def extract_keywords(text: str):
 
     words = re.findall(r"\b[a-zA-Z][a-zA-Z0-9+#.-]{2,}\b", text)
 
-    filtered_words = [
-        word
-        for word in words
-        if word not in COMMON_STOPWORDS
-    ]
+    filtered_words = [word for word in words if word not in COMMON_STOPWORDS]
 
     return Counter(filtered_words)
 
@@ -62,26 +57,17 @@ def calculate_match_score(
     jd_unique_keywords = set(jd_keywords.keys())
 
     matched_keywords = [
-        keyword
-        for keyword in jd_unique_keywords
-        if keyword in resume_keywords
+        keyword for keyword in jd_unique_keywords if keyword in resume_keywords
     ]
 
     missing_keywords = [
-        keyword
-        for keyword in jd_unique_keywords
-        if keyword not in resume_keywords
+        keyword for keyword in jd_unique_keywords if keyword not in resume_keywords
     ]
 
     if len(jd_unique_keywords) == 0:
         score = 0
     else:
-        score = int(
-            (
-                len(matched_keywords)
-                / len(jd_unique_keywords)
-            ) * 100
-        )
+        score = int((len(matched_keywords) / len(jd_unique_keywords)) * 100)
 
     return {
         "score": score,

@@ -1,14 +1,7 @@
 from io import BytesIO
 
-from reportlab.platypus import (
-    SimpleDocTemplate,
-    Paragraph,
-    Spacer,
-)
-
-from reportlab.lib.styles import (
-    getSampleStyleSheet,
-)
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
 
 
 def generate_pdf(text_content):
@@ -32,9 +25,7 @@ def generate_pdf(text_content):
 
             story.append(paragraph)
 
-            story.append(
-                Spacer(1, 8)
-            )
+            story.append(Spacer(1, 8))
 
     document.build(story)
 
