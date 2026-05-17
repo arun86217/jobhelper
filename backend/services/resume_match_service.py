@@ -29,23 +29,41 @@ COMMON_STOPWORDS = {
 }
 
 
-def extract_keywords(text: str):
-    """
-    Extract normalized keywords from text.
-    """
+def extract_keywords(text):
 
-    text = text.lower()
+    words = re.findall(
+        r"\b[a-zA-Z][a-zA-Z0-9\+\#\.]{1,}\b",
+        text.lower()
+    )
 
-    words = re.findall(r"\b[a-zA-Z][a-zA-Z0-9+#.-]{2,}\b", text)
+    stop_words = {
+        "the",
+        "and",
+        "with",
+        "for",
+        "that",
+        "this",
+        "have",
+        "from",
+        "your",
+        "will",
+        "into",
+        "their",
+        "about",
+    }
 
-    filtered_words = [word for word in words if word not in COMMON_STOPWORDS]
+    filtered = [
+        word
+        for word in words
+        if word not in stop_words
+    ]
 
-    return Counter(filtered_words)
+    return list(set(filtered))
 
 
 def calculate_match_score(
-    resume_text: str,
-    jd_text: str,
+    resume,
+    job_description,
 ):
     """
     Lightweight ATS-like keyword matching.
