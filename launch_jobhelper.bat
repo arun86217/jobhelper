@@ -19,7 +19,7 @@ call venv\Scripts\activate
 
 echo.
 echo Starting Backend Server...
-start "Backend API" cmd /k "cd /d %PROJECT_DIR% && call venv\Scripts\activate && uvicorn backend.main:app --reload"
+start "Backend API" cmd /k "cd /d %PROJECT_DIR%\backend && call ..\venv\Scripts\activate.bat && uvicorn main:app --reload"
 
 timeout /t 5 >nul
 
